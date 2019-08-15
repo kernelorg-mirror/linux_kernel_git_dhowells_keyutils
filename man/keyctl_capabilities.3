@@ -87,6 +87,16 @@ This is set if a key or keyring may get tagged with a namespace, thereby
 allowing multiple keys with the same type and description, but different
 namespace tags, to coexist within the same keyring.  Tagging may be automatic
 depending on the key type.  Only network-namespace tagging is currently used.
+.TP
+.B KEYCTL_CAPS1_ACL
+This is set if keys have an ACL rather than a permissions-bit mask.  This means
+that the permits granted are cumulative rather than alternative and that
+the 'Other' permits are replaced with 'Everyone' permits.  The permissions-bit
+mask returned by
+.BR keyctl_describe ()
+is an approximation calculated on the fly.
+.BR keyctl_setperm ()
+replaces the ACL with one calculated from the supplied mask.
 .P
 .\"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 .SH RETURN VALUE
