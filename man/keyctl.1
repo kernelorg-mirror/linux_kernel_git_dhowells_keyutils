@@ -265,6 +265,12 @@ keyrings are created.
 Keys can get tagged with namespace tags, allowing keys with the same type and
 description, but different namespaces to coexist in the same keyring.  Tagging
 is done automatically according to the key type.
+.TP
+.B acl
+Keys have ACLs rather than a permissions-bit mask.  This means that the permits
+granted are cumulative rather than alternative and that the 'Other' permits are
+replaced with 'Everyone' permits.  The permissions-bit mask shown when the
+permissions are described are an approximation calculated on the fly.
 
 .SS Show actual key or keyring ID
 \fBkeyctl id [<key>]\fR
@@ -564,9 +570,10 @@ keyring;4043;\-1;3f1f0000;_uid_ses.4043
 .RE
 
 The raw string is "<type>;<uid>;<gid>;<perms>;<description>", where \fIuid\fR
-and \fIgid\fR are the decimal user and group IDs, \fIperms\fR is the
-permissions mask in hex, \fItype\fR and \fIdescription\fR are the type name and
-description strings (neither of which will contain semicolons).
+and \fIgid\fR are the decimal user and group IDs, \fIperms\fR is the ACL
+approximated as a permissions mask in hex, \fItype\fR and \fIdescription\fR are
+the type name and description strings (neither of which will contain
+semicolons).
 .SS Change the access controls on a key
 \fBkeyctl chown\fR <key> <uid>
 .br
@@ -591,9 +598,9 @@ $ sudo keyctl chgrp 27 0
 .SS Set the permissions mask on a key
 \fBkeyctl setperm\fR <key> <mask>
 
-This command changes the permission control mask on a key. The mask may be
-specified as a hex number if it begins "0x", an octal number if it begins "0"
-or a decimal number otherwise.
+This command calculates a new ACL for a key according to a permissions mask and
+then replaces the old ACL. The mask may be specified as a hex number if it
+begins "0x", an octal number if it begins "0" or a decimal number otherwise.
 
 The hex numbers are a combination of:
 
@@ -624,8 +631,8 @@ linked is searched.
 
 \fILink\fR permits a key to be linked to a keyring.
 
-\fISet Attribute\fR permits a key to have its owner, group membership,
-permissions mask and timeout changed.
+\fISet\ Attribute\fR permits a key to have its owner, group membership, ACL and
+timeout changed.
 
 .RS
 .nf
