@@ -390,6 +390,12 @@ long keyctl_watch_key(key_serial_t id, int watch_queue_fd, int watch_id)
 	return keyctl(KEYCTL_WATCH_KEY, id, watch_queue_fd, watch_id);
 }
 
+long keyctl_grant_permission(key_serial_t id, enum key_ace_subject_type type,
+			     unsigned int subject, unsigned int perm)
+{
+	return keyctl(KEYCTL_GRANT_PERMISSION, id, type, subject, perm);
+}
+
 /*****************************************************************************/
 /*
  * fetch key description into an allocated buffer
