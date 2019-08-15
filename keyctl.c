@@ -84,6 +84,7 @@ static nr void act_keyctl_pkey_sign(int argc, char *argv[]);
 static nr void act_keyctl_pkey_verify(int argc, char *argv[]);
 static nr void act_keyctl_move(int argc, char *argv[]);
 static nr void act_keyctl_supports(int argc, char *argv[]);
+static nr void act_keyctl_grant(int argc, char *argv[]);
 
 static const struct command commands[] = {
 	{ act_keyctl___version,	"--version",	"" },
@@ -96,6 +97,7 @@ static const struct command commands[] = {
 	{ act_keyctl_dh_compute_kdf, "dh_compute_kdf", "<private> <prime> <base> <len> <hash_name>" },
 	{ act_keyctl_dh_compute_kdf_oi, "dh_compute_kdf_oi", "[-x] <private> <prime> <base> <len> <hash_name>" },
 	{ act_keyctl_get_persistent, "get_persistent", "<keyring> [<uid>]" },
+	{ act_keyctl_grant,	"grant",	"<key> <subject> <perms>" },
 	{ act_keyctl_id,	"id",		"<key>" },
 	{ act_keyctl_instantiate, "instantiate","[-x] <key> <data> <keyring>" },
 	{ act_keyctl_invalidate,"invalidate",	"<key>" },
@@ -133,7 +135,7 @@ static const struct command commands[] = {
 	{ act_keyctl_session,	"session",	"" },
 	{ NULL,			"session",	"- [<prog> <arg1> <arg2> ...]" },
 	{ NULL,			"session",	"<name> [<prog> <arg1> <arg2> ...]" },
-	{ act_keyctl_setperm,	"setperm",	"<key> <mask>" },
+	{ act_keyctl_setperm,	"setperm",	"<key> <mask> -- DEPRECATED" },
 	{ act_keyctl_show,	"show",		"[-x] [<keyring>]" },
 	{ act_keyctl_supports,	"supports",	"[<cap> | --raw]" },
 	{ act_keyctl_timeout,	"timeout",	"<key> <timeout>" },
@@ -2292,6 +2294,7 @@ static const struct capability_def capabilities[] = {
 	{ "ns_key_tag",			1,	KEYCTL_CAPS1_NS_KEY_TAG },
 	{ "notify",			1,	KEYCTL_CAPS1_NOTIFICATIONS },
 	{ "acl",			1,	KEYCTL_CAPS1_ACL },
+	{ "grant",			1,	KEYCTL_CAPS1_GRANT_PERMISSION },
 	{}
 };
 
@@ -2330,6 +2333,78 @@ static void act_keyctl_supports(int argc, char *argv[])
 				exit((caps[p->index] & p->mask) ? 0 : 1);
 		exit(3);
 	}
+}
+
+/*
+ * Grant permits to a subject for using a key.
+ */
+static void act_keyctl_grant(int argc, char *argv[])
+{
+	enum key_ace_subject_type type;
+	key_serial_t key;
+	unsigned subj, mask = 0;
+	char *id, *perms;
+
+	if (argc != 4)
+		format();
+
+	key = get_key_id(argv[1]);
+	id = argv[2];
+	perms = argv[3];
+
+	if (strcmp(id, "all") == 0) {
+		type = KEY_ACE_SUBJ_STANDARD;
+		subj = KEY_ACE_EVERYONE;
+	} else if (strcmp(id, "grp") == 0) {
+		type = KEY_ACE_SUBJ_STANDARD;
+		subj = KEY_ACE_GROUP;
+	} else if (strcmp(id, "own") == 0) {
+		type = KEY_ACE_SUBJ_STANDARD;
+		subj = KEY_ACE_OWNER;
+	} else if (strcmp(id, "pos") == 0) {
+		type = KEY_ACE_SUBJ_STANDARD;
+		subj = KEY_ACE_POSSESSOR;
+	} else {
+		fprintf(stderr, "Invalid subject type\n");
+		exit(2);
+	}
+
+	if (isdigit(*perms)) {
+		char *p;
+		unsigned long ltmp = strtoul(perms, &p, 0);
+		if (ltmp & ~(unsigned long)KEY_ACE__PERMS)
+			goto invalid_permits;
+		if (*p)
+			goto invalid_permits;
+		mask |= ltmp;
+	} else if (strcmp(perms, "all") == 0) {
+		mask |= KEY_ACE__PERMS;
+	} else {
+		for (; *perms; perms++) {
+			switch (*perms) {
+			case 'v': mask |= KEY_ACE_VIEW;		break;
+			case 'r': mask |= KEY_ACE_READ;		break;
+			case 'w': mask |= KEY_ACE_WRITE;	break;
+			case 's': mask |= KEY_ACE_SEARCH;	break;
+			case 'l': mask |= KEY_ACE_LINK;		break;
+			case 'I': mask |= KEY_ACE_INVAL;	break;
+			case 'R': mask |= KEY_ACE_REVOKE;	break;
+			case 'S': mask |= KEY_ACE_SET_SECURITY; break;
+			case 'j': mask |= KEY_ACE_JOIN;		break;
+			case 'c': mask |= KEY_ACE_CLEAR;	break;
+			default: goto invalid_permits;
+			}
+		}
+	}
+
+	if (keyctl_grant_permission(key, type, subj, mask) < 0)
+		error("keyctl_grant_permission");
+
+	exit(0);
+
+invalid_permits:
+	fprintf(stderr, "Invalid permits\n");
+	exit(2);
 }
 
 /*****************************************************************************/

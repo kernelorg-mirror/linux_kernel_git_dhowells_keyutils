@@ -102,5 +102,6 @@ KEYUTILS_1.9 {
 KEYUTILS_1.10 {
 	/* Management functions */
 	keyctl_watch_key;
+	keyctl_grant_permission;
 
 } KEYUTILS_1.9;
