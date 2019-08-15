@@ -1404,6 +1404,32 @@ function search_for_key ()
 
 ###############################################################################
 #
+# Grant permits on a key.
+#
+###############################################################################
+function grant_key_permit ()
+{
+    my_exitval=0
+    if [ "x$1" = "x--fail" ]
+    then
+	my_exitval=1
+	shift
+    elif [ "x$1" = "x--fail2" ]
+    then
+	my_exitval=2
+	shift
+    fi
+
+    echo keyctl grant "$@" >>$OUTPUTFILE
+    keyctl grant "$@" >>$OUTPUTFILE 2>&1
+    if [ $? != $my_exitval ]
+    then
+	failed
+    fi
+}
+
+###############################################################################
+#
 # set the permissions mask on a key
 #
 ###############################################################################
@@ -1528,6 +1554,26 @@ function new_session_to_parent ()
     then
 	failed
     fi
+}
+
+###############################################################################
+#
+# Extract the joined session ID from the log.
+#
+###############################################################################
+function expect_joined_session ()
+{
+    my_varname=$1
+
+    my_session="`tail -1 $OUTPUTFILE`"
+
+    if ! expr "$my_session" : '^Joined session keyring: [0-9][0-9]*$' >&/dev/null
+    then
+	failed
+    fi
+
+    my_session=`echo $my_session | awk '{printf $4}'`
+    eval $my_varname="\"$my_session\""
 }
 
 ###############################################################################

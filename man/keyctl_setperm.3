@@ -11,6 +11,8 @@
 .\"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 .SH NAME
 keyctl_setperm \- change the permissions mask on a key
+.P
+This function is deprecated.
 .\"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 .SH SYNOPSIS
 .nf
@@ -20,7 +22,9 @@ keyctl_setperm \- change the permissions mask on a key
 .\"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 .SH DESCRIPTION
 .BR keyctl_setperm ()
-overwrites the ACL on a key.
+overwrites the ACL on a key.  Note that this function is deprecated and that
+.BR keyctl_grant_permission (3)
+should be used instead.
 .P
 A process that does not have the
 .B SysAdmin
@@ -121,5 +125,6 @@ should be specified to the linker.
 .BR keyctl (2),
 .BR request_key (2),
 .BR keyctl (3),
+.BR keyctl_grant_permission (3),
 .BR keyrings (7),
 .BR keyutils (7)

@@ -98,6 +98,7 @@ have_dh_compute=0
 have_restrict_keyring=0
 have_notify=0
 have_acl=0
+have_grant=0
 
 if keyctl supports capabilities >&/dev/null
 then
