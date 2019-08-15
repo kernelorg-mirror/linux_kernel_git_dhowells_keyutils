@@ -65,7 +65,12 @@ create_key --new=logonid	-x logon dh:logon	"00" @s
 
 marker "CHECK WRONG KEY TYPE"
 dh_compute --fail $privateid $primeid $logonid
-expect_error ENOKEY
+if [ $have_acl == 1 ]
+then
+    expect_error EOPNOTSUPP
+else
+    expect_error ENOKEY
+fi    
 dh_compute --fail $privateid $primeid @s
 expect_error EOPNOTSUPP
 

@@ -70,12 +70,24 @@ set_key_perm $keyid 0x00201f00
 describe_key --fail $keyid
 expect_error EACCES
 
-# check that we can't use other perms instead of user perms to view the key
-# (our UID matches that of the key)
-marker "VIEW OTHER PERMISSIONS"
-set_key_perm $keyid 0x0020001f
-describe_key --fail $keyid
-expect_error EACCES
+if [ $have_acl == 1 ]
+then
+    # check that we can use "everyone" perms to view the key (our UID matches
+    # that of the key)
+    marker "VIEW EVERYONE PERMISSIONS"
+    set_key_perm $keyid 0x0020001e
+    describe_key --fail $keyid
+    expect_error EACCES
+    set_key_perm $keyid 0x0020001f
+    describe_key $keyid
+else
+    # check that we can't use other perms instead of user perms to
+    # view the key (our UID matches that of the key)
+    marker "VIEW OTHER PERMISSIONS"
+    set_key_perm $keyid 0x0020001f
+    describe_key --fail $keyid
+    expect_error EACCES
+fi
 
 # check that taking away setattr permission renders the key immune to setperm
 marker "REMOVE SETATTR"

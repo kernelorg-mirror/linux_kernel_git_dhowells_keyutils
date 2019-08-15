@@ -2291,6 +2291,7 @@ static const struct capability_def capabilities[] = {
 	{ "ns_keyring_name",		1,	KEYCTL_CAPS1_NS_KEYRING_NAME },
 	{ "ns_key_tag",			1,	KEYCTL_CAPS1_NS_KEY_TAG },
 	{ "notify",			1,	KEYCTL_CAPS1_NOTIFICATIONS },
+	{ "acl",			1,	KEYCTL_CAPS1_ACL },
 	{}
 };
 

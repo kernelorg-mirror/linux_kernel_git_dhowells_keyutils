@@ -26,7 +26,7 @@ keyctl_describe \- describe a key
 describes the attributes of a key as a NUL-terminated string.
 .P
 The caller must have
-.B view
+.B VIEW
 permission on a key to be able to get a description of it.
 .P
 .I buffer
@@ -49,8 +49,8 @@ The description will be a string of format:
 .IP
 .B "\*(lq%s;%d;%d;%08x;%s\*(rq"
 .P
-where the arguments are: key type name, key UID, key GID, key permissions mask
-and key description.
+where the arguments are: key type name, key UID, key GID, old-style key
+permissions mask approximated from the ACL and key description.
 .P
 .B NOTE!
 The key description will not contain any semicolons, so that should be

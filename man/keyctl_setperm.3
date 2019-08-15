@@ -20,7 +20,7 @@ keyctl_setperm \- change the permissions mask on a key
 .\"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 .SH DESCRIPTION
 .BR keyctl_setperm ()
-changes the permissions mask on a key.
+overwrites the ACL on a key.
 .P
 A process that does not have the
 .B SysAdmin
@@ -28,10 +28,11 @@ capability may not change the permissions mask on a key that doesn't have the
 same UID as the caller.
 .P
 The caller must have
-.B setattr
-permission on a key to be able change its permissions mask.
+.B SETATTR
+permission on a key to be able change its ACL.
 .P
-The permissions mask is a bitwise-OR of the following flags:
+The permissions mask is a bitwise-OR of the following flags, and from these a
+new ACL will be calculated:
 .TP
 .B KEY_xxx_VIEW
 Grant permission to view the attributes of a key.
@@ -71,18 +72,12 @@ Grant the permission to a process with the same GID as the key, or with a
 match for the key's GID amongst that process's Groups list.
 .TP
 .B OTH
-Grant the permission to any other process.
+Grant the permission to everyone.
 .P
 Examples include:
 .BR KEY_POS_VIEW ", " KEY_USR_READ ", " KEY_GRP_SEARCH " and " KEY_OTH_ALL .
 .P
-User, group and other grants are exclusive: if a process qualifies in
-the 'user' category, it will not qualify in the 'groups' category; and if a
-process qualifies in either 'user' or 'groups' then it will not qualify in
-the 'other' category.
-.P
-Possessor grants are cumulative with the grants from the 'user', 'groups'
-and 'other' categories.
+All grants are cumulative.
 .\"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 .SH RETURN VALUE
 On success
