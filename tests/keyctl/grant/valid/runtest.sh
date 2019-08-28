@@ -17,14 +17,12 @@ echo "++++ BEGINNING TEST" >$OUTPUTFILE
 
 # create a keyring and attach it to the session keyring
 marker "ADD KEYRING"
-create_keyring wibble @s
-expect_keyid keyringid
+create_keyring --new=keyringid wibble @s
 
 # Create a key and remove most permissions from the key; just leave setsec for
 # the owner.
 marker "ADD KEY"
-create_key user lizard gizzard $keyringid
-expect_keyid keyid
+create_key --new=keyid user lizard gizzard $keyringid
 marker "REMOVE PERMITS"
 grant_key_permit $keyid own S
 grant_key_permit $keyid pos 0
@@ -112,8 +110,7 @@ expect_error ENOKEY
 # Create a key and remove most permissions from the key; just leave setsec for
 # the owner.
 marker "ADD KEY 2"
-create_key user lizard gizzard $keyringid
-expect_keyid keyid
+create_key --new=keyid user lizard gizzard $keyringid
 marker "REMOVE PERMITS 2"
 grant_key_permit $keyid own S
 grant_key_permit $keyid pos 0
@@ -134,8 +131,7 @@ expect_error EKEYREVOKED
 # Create a key and remove most permissions from the key; just leave setsec and
 # view for the owner.
 marker "ADD KEY 3"
-create_key user lizard gizzard $keyringid
-expect_keyid keyid
+create_key --new=keyid user lizard gizzard $keyringid
 marker "REMOVE PERMITS 3"
 grant_key_permit $keyid own Sv
 grant_key_permit $keyid pos 0

@@ -1422,8 +1422,14 @@ function grant_key_permit ()
 
     echo keyctl grant "$@" >>$OUTPUTFILE
     keyctl grant "$@" >>$OUTPUTFILE 2>&1
-    if [ $? != $my_exitval ]
+    e=$?
+    if [ $e = $my_exitval ]
     then
+	if [ $e = 0 ]
+	then
+	    check_notify setattr $1
+	fi
+    else
 	failed
     fi
 }
