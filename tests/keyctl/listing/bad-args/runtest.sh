@@ -12,9 +12,9 @@ echo "++++ BEGINNING TEST" >$OUTPUTFILE
 # check that a bad key ID fails correctly
 marker "CHECK BAD KEY ID"
 list_keyring --fail 0
-expect_error ENOKEY
+expect_error EINVAL
 pretty_list_keyring --fail 0
-expect_error ENOKEY
+expect_error EINVAL
 
 # create a non-keyring
 marker "CREATE KEY"

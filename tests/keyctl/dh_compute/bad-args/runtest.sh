@@ -76,7 +76,7 @@ expect_error EOPNOTSUPP
 
 marker "CHECK MISSING KEY"
 dh_compute --fail $privateid $primeid 0
-expect_error ENOKEY
+expect_error EINVAL
 unlink_key --wait $generatorid @s
 dh_compute --fail $privateid $primeid $generatorid
 expect_error ENOKEY
