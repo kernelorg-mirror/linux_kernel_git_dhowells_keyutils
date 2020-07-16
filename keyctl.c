@@ -85,6 +85,7 @@ static nr void act_keyctl_pkey_verify(int argc, char *argv[]);
 static nr void act_keyctl_move(int argc, char *argv[]);
 static nr void act_keyctl_supports(int argc, char *argv[]);
 static nr void act_keyctl_grant(int argc, char *argv[]);
+static nr void act_keyctl_get_container(int argc, char *argv[]);
 
 static const struct command commands[] = {
 	{ act_keyctl___version,	"--version",	"" },
@@ -96,6 +97,7 @@ static const struct command commands[] = {
 	{ act_keyctl_dh_compute, "dh_compute",	"<private> <prime> <base>" },
 	{ act_keyctl_dh_compute_kdf, "dh_compute_kdf", "<private> <prime> <base> <len> <hash_name>" },
 	{ act_keyctl_dh_compute_kdf_oi, "dh_compute_kdf_oi", "[-x] <private> <prime> <base> <len> <hash_name>" },
+	{ act_keyctl_get_container, "get_container", "<userns-fd> <destkeyring>" },
 	{ act_keyctl_get_persistent, "get_persistent", "<keyring> [<uid>]" },
 	{ act_keyctl_grant,	"grant",	"<key> <subject> <perms>" },
 	{ act_keyctl_id,	"id",		"<key>" },
@@ -170,7 +172,7 @@ void error(const char *msg)
 
 /*****************************************************************************/
 /*
- * 
+ *
  */
 int main(int argc, char *argv[])
 {
@@ -310,7 +312,7 @@ void hex2bin(void **_data, size_t *_datalen, bool as_hex)
 {
 	unsigned char *buf, *q, h, l;
 	char *p, *end;
-	
+
 	if (!as_hex || *_datalen == 0)
 		return;
 
@@ -2295,6 +2297,7 @@ static const struct capability_def capabilities[] = {
 	{ "notify",			1,	KEYCTL_CAPS1_NOTIFICATIONS },
 	{ "acl",			1,	KEYCTL_CAPS1_ACL },
 	{ "grant",			1,	KEYCTL_CAPS1_GRANT_PERMISSION },
+	{ "container_keyring",		1,	KEYCTL_CAPS1_CONTAINER_KEYRINGS },
 	{}
 };
 
@@ -2343,7 +2346,7 @@ static void act_keyctl_grant(int argc, char *argv[])
 	enum key_ace_subject_type type;
 	key_serial_t key;
 	unsigned subj, mask = 0;
-	char *id, *perms;
+	char *id, *perms, *p;
 
 	if (argc != 4)
 		format();
@@ -2364,15 +2367,21 @@ static void act_keyctl_grant(int argc, char *argv[])
 	} else if (strcmp(id, "pos") == 0) {
 		type = KEY_ACE_SUBJ_STANDARD;
 		subj = KEY_ACE_POSSESSOR;
+	} else if (strncmp(id, "cont:", 5) == 0) {
+		type = KEY_ACE_SUBJ_CONTAINER;
+		subj = strtoul(id + 5, &p, 0);
+		if (*p) {
+			fprintf(stderr, "Invalid container ref\n");
+			exit(2);
+		}
 	} else {
 		fprintf(stderr, "Invalid subject type\n");
 		exit(2);
 	}
 
 	if (isdigit(*perms)) {
-		char *p;
 		unsigned long ltmp = strtoul(perms, &p, 0);
-		if (ltmp & ~(unsigned long)KEY_ACE__PERMS)
+		if (sizeof(ltmp) > sizeof(mask) && ltmp >> 32)
 			goto invalid_permits;
 		if (*p)
 			goto invalid_permits;
@@ -2389,7 +2398,7 @@ static void act_keyctl_grant(int argc, char *argv[])
 			case 'l': mask |= KEY_ACE_LINK;		break;
 			case 'I': mask |= KEY_ACE_INVAL;	break;
 			case 'R': mask |= KEY_ACE_REVOKE;	break;
-			case 'S': mask |= KEY_ACE_SET_SECURITY; break;
+			case 'S': mask |= KEY_ACE_SETSEC;	break;
 			case 'j': mask |= KEY_ACE_JOIN;		break;
 			case 'c': mask |= KEY_ACE_CLEAR;	break;
 			default: goto invalid_permits;
@@ -2405,6 +2414,28 @@ static void act_keyctl_grant(int argc, char *argv[])
 invalid_permits:
 	fprintf(stderr, "Invalid permits\n");
 	exit(2);
+}
+
+/*
+ * Get a container keyring and link it to the specified destination keyring.
+ */
+static void act_keyctl_get_container(int argc, char *argv[])
+{
+	key_serial_t dest, id;
+	int fd;
+
+	if (argc != 3)
+		format();
+
+	fd = atoi(argv[1]);
+	dest = get_key_id(argv[2]);
+
+	id = keyctl_get_container_keyring(fd, dest);
+	if (id < 0)
+		error("keyctl_get_container_keyring");
+
+	printf("%d\n", id);
+	exit(0);
 }
 
 /*****************************************************************************/

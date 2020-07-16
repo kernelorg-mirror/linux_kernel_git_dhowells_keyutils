@@ -396,6 +396,11 @@ long keyctl_grant_permission(key_serial_t id, enum key_ace_subject_type type,
 	return keyctl(KEYCTL_GRANT_PERMISSION, id, type, subject, perm);
 }
 
+long keyctl_get_container_keyring(int container_fd, key_serial_t destringid)
+{
+	return keyctl(KEYCTL_GET_CONTAINER_KEYRING, container_fd, destringid);
+}
+
 /*****************************************************************************/
 /*
  * fetch key description into an allocated buffer

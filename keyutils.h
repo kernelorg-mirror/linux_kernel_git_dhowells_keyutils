@@ -50,6 +50,7 @@ typedef int32_t key_serial_t;
  */
 enum key_ace_subject_type {
 	KEY_ACE_SUBJ_STANDARD	= 0,	/* subject is one of key_ace_standard_subject */
+	KEY_ACE_SUBJ_CONTAINER	= 1,	/* subject is a container fd */
 	nr__key_ace_subject_type
 };
 
@@ -66,7 +67,7 @@ enum key_ace_standard_subject {
 #define KEY_ACE_WRITE		0x00000004 /* Can update/modify the key content */
 #define KEY_ACE_SEARCH		0x00000008 /* Can find the key by search */
 #define KEY_ACE_LINK		0x00000010 /* Can make a link to the key */
-#define KEY_ACE_SET_SECURITY	0x00000020 /* Can set owner, group, ACL */
+#define KEY_ACE_SETSEC		0x00000020 /* Can set owner, group, ACL, restrictions */
 #define KEY_ACE_INVAL		0x00000040 /* Can invalidate the key */
 #define KEY_ACE_REVOKE		0x00000080 /* Can revoke the key */
 #define KEY_ACE_JOIN		0x00000100 /* Can join keyring */
@@ -145,6 +146,7 @@ typedef uint32_t key_perm_t;
 #define KEYCTL_CAPABILITIES		31	/* Find capabilities of keyrings subsystem */
 #define KEYCTL_WATCH_KEY		32	/* Watch a key or ring of keys for changes */
 #define KEYCTL_GRANT_PERMISSION		33	/* Grant a permit to a key */
+#define KEYCTL_GET_CONTAINER_KEYRING	34	/* Get a container keyring */
 
 /* keyctl structures */
 struct keyctl_dh_params {
@@ -204,6 +206,7 @@ struct keyctl_pkey_params {
 #define KEYCTL_CAPS1_NOTIFICATIONS	0x04 /* Keys generate watchable notifications */
 #define KEYCTL_CAPS1_ACL		0x08 /* Keys have ACLs rather than a p-u-g-o bitmask */
 #define KEYCTL_CAPS1_GRANT_PERMISSION	0x10 /* KEYCTL_GRANT_PERMISSION is supported */
+#define KEYCTL_CAPS1_CONTAINER_KEYRINGS	0x20 /* Container keyrings are supported */
 
 /*
  * syscall wrappers
@@ -294,6 +297,7 @@ extern long keyctl_capabilities(unsigned char *buffer, size_t buflen);
 extern long keyctl_watch_key(key_serial_t id, int watch_queue_fd, int watch_id);
 extern long keyctl_grant_permission(key_serial_t id, enum key_ace_subject_type type,
 				    unsigned int subject, unsigned int perm);
+extern long keyctl_get_container_keyring(int container_fd, key_serial_t destringid);
 
 /*
  * utilities
