@@ -33,7 +33,11 @@ expect_error EACCES
 create_key --fail user a a $stk
 expect_error EOPNOTSUPP
 create_key --fail user a a $blk
-expect_error EACCES
+if has_kernel_config "CONFIG_SYSTEM_BLACKLIST_AUTH_UPDATE"; then
+	expect_error EOPNOTSUPP
+else
+	expect_error EACCES
+fi
 
 # Try adding a key to the keyrings
 marker "TRY ADDING ASYMMETRIC KEYS"
@@ -89,7 +93,11 @@ expect_error EACCES
 create_key --fail -x asymmetric "" "$x509" $stk
 expect_error ENOKEY
 create_key --fail -x asymmetric "" "$x509" $blk
-expect_error EACCES
+if has_kernel_config "CONFIG_SYSTEM_BLACKLIST_AUTH_UPDATE"; then
+	expect_error EOPNOTSUPP
+else
+	expect_error EACCES
+fi
 
 echo "++++ FINISHED TEST: $result" >>$OUTPUTFILE
 
