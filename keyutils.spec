@@ -11,9 +11,9 @@ Version: %{version}
 Release: 1%{?buildid}%{?dist}
 Summary: Linux Key Management Utilities
 License: GPLv2+ and LGPLv2+
-Url:     http://people.redhat.com/~dhowells/keyutils/
+Url:   https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
 
-Source0: http://people.redhat.com/~dhowells/keyutils/keyutils-%{version}.tar.bz2
+Source0: %{url}/snapshot/keyutils-%{version}.tar.gz
 
 BuildRequires: gcc
 BuildRequires: glibc-kernheaders >= 2.4-9.1.92
