@@ -9,3 +9,4 @@
 /key.dns_resolver
 /rpmbuild
 test.out
+cxx.stamp
